@@ -1,8 +1,6 @@
 # ClimaLens · Interactive Climate API Explorer & Risk Translator
 
-![ClimaLens Demo](./docs/demo.gif)
-
-> _45-second demo GIF goes here: click New Delhi → severity + driver appear → toggle the three personas → open the Developer API Inspector and copy the Python snippet._
+![ClimaLens demo](./docs/demo.gif)
 
 **ClimaLens turns a raw air-quality JSON payload into a decision a non-technical buyer can act on, without letting an AI decide how dangerous the air is.**
 

@@ -106,7 +106,7 @@ export default function SettingsModal({ settings, onSave, onClose, initialProvid
         <p className="mt-4 text-[11px] text-slate-500">
           Keys stay in this browser and are sent only to the provider you pick. Nothing goes to a ClimaLens server (there isn’t one).
         </p>
-        {missingKey && <p className="mt-2 text-xs text-amber-300">Add a key for {PROVIDERS.find((p) => p.id === draft.provider).label}, or AI phrasing stays off.</p>}
+        {missingKey && <p className="mt-2 text-xs text-amber-300">Add a key for {PROVIDERS.find((p) => p.id === draft.provider).label}, or AI rewording stays off.</p>}
 
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-slate-300 hover:bg-slate-800">
