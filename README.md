@@ -101,7 +101,7 @@ Open **⚙ Settings** → enable AI phrasing.
 
 ## Deploy free on GitHub Pages (how the live demo runs)
 
-`.github/workflows/deploy-pages.yml` runs on every push to `main`: `npm ci` → `npm test` → `npm run build` with `BASE_PATH=/<repo-name>/` → force-pushes `dist/` to the `gh-pages` branch. In the repo's **Settings → Pages**, set **Source: Deploy from a branch**, branch `gh-pages`, folder `/ (root)` (one-time). The app uses hash-based state, so no SPA 404 fallback is needed.
+`.github/workflows/deploy-pages.yml` runs on every push to `main`: `npm ci` → `npm test` → `npm run build` with `BASE_PATH=/<repo-name>/`, then publishes the build both to the `gh-pages` branch and as a Pages artifact. That way it works with either **Settings → Pages → Source** option: **Deploy from a branch** (`gh-pages`, `/ (root)`) or **GitHub Actions**. The app uses hash-based state, so no SPA 404 fallback is needed.
 
 To build for a sub-path yourself: `BASE_PATH=/Climalens/ npm run build`.
 

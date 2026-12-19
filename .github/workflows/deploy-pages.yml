@@ -1,5 +1,8 @@
-# Builds ClimaLens and publishes dist/ to the gh-pages branch on every push to main.
-# GitHub Pages serves that branch at https://<owner>.github.io/<repo>/.
+# Builds ClimaLens once and publishes it to GitHub Pages, whichever Pages source the
+# repository uses (Settings -> Pages -> Source):
+#   - "Deploy from a branch" (gh-pages, / root): served from the gh-pages branch
+#   - "GitHub Actions": served from the uploaded Pages artifact
+# Site: https://<owner>.github.io/<repo>/
 name: Deploy to GitHub Pages
 
 on:
@@ -9,13 +12,15 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -32,7 +37,7 @@ jobs:
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
 
-      - name: Publish dist/ to gh-pages
+      - name: Publish dist/ to the gh-pages branch
         working-directory: dist
         run: |
           git init -q -b gh-pages
@@ -43,3 +48,20 @@ jobs:
           git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy-actions-source:
+    # Only succeeds when Pages Source is "GitHub Actions"; harmless otherwise.
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
