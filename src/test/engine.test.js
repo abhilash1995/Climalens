@@ -102,3 +102,30 @@ describe('more live captures', () => {
     expect(b.allowedSeverityLabels).toContain('Very Unhealthy / Hazardous');
   });
 });
+
+describe('EPA ozone method', () => {
+  it('gives hourly ozone an index only from 125 ppb (1-hour table)', () => {
+    expect(epaSubIndex('ozone', 222)).toBeNull(); // ~113 ppb: below the 1-hour threshold
+    expect(epaSubIndex('ozone', 244)).toBeNull(); // ~124.3 ppb
+    expect(epaSubIndex('ozone', 246)).toBeGreaterThanOrEqual(101); // ~125.3 ppb
+    expect(epaSubIndex('ozone', 246)).toBeLessThanOrEqual(150);
+  });
+  it('live Mumbai reading (2026-12-19): 222 ug/m3 ozone no longer drives Very Unhealthy', () => {
+    const aq = {
+      current: { us_aqi: 153, pm2_5: 61.7, pm10: 64.7, ozone: 222, nitrogen_dioxide: 50.3, uv_index: 0.7 },
+      hourly: { time: [], pm2_5: [], us_aqi: [] },
+    };
+    const a = assessRisk(aq, null);
+    expect(a.severity.label).toBe('Unhealthy');
+    expect(a.overallAqi).toBe(155);
+    expect(a.primaryDriver.key).toBe('pm2_5');
+    expect(a.audit.join(' ')).toMatch(/below EPA's 1-hour threshold/);
+  });
+  it('uses Open-Meteo 8-hour ozone sub-index below the threshold', () => {
+    const a = assessRisk({ current: { ozone: 120, us_aqi_ozone: 109 } }, null);
+    const o3 = a.pollutants.find((p) => p.key === 'ozone');
+    expect(o3.computedSubIndex).toBeNull();
+    expect(o3.subIndex).toBe(109);
+    expect(o3.source).toBe('open-meteo');
+  });
+});

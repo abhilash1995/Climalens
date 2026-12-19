@@ -41,6 +41,7 @@ Risk classification is a **safety-critical, auditable** decision; phrasing is a 
 - **Rate limits come back as JSON.** Open-Meteo answers `{"error": true, "reason": "..."}` (for example on a shared IP that hits the daily limit). Weather failing does not block the air-quality view; air-quality failing shows a retryable error.
 - **Geocoding "no match" omits `results` entirely**, rather than returning an empty array.
 - **Gases arrive in µg/m³; EPA breakpoints are in ppb.** Ozone and NO₂ are converted at 25 °C / 1 atm before indexing.
+- **Hourly ozone follows EPA's method, not the 8-hour table.** An hourly reading isn't an 8-hour average, so it gets an index only from 125 ppb (EPA's 1-hour table); below that, Open-Meteo's rolling 8-hour ozone sub-index is used. Scoring one hour against the 8-hour table had pushed a live Mumbai reading (222 µg/m³ ozone) to 208, Very Unhealthy; EPA's method gives 155, Unhealthy, driven by PM2.5.
 
 ---
 
@@ -76,7 +77,7 @@ src/
 ├── snippets/      cURL / Python / JS generators (same params as the live call)
 ├── hooks/         data fetching, BYOK settings, shareable URL hash
 ├── components/    Map, search, banner, metrics, chart, pollen, persona, inspector, settings
-└── test/          55 tests: engine math, translator, guardrail, snippets, OpenRouter, full-app flows
+└── test/          58 tests: engine math, translator, guardrail, snippets, OpenRouter, full-app flows
 ```
 
 ---

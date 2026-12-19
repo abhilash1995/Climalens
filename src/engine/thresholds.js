@@ -33,9 +33,10 @@ export const EPA_BREAKPOINTS = {
       [425, 604, 301, 500],
     ],
   },
-  // 8-hour ozone table (ppb). Open-Meteo gives hourly ozone in ug/m3; we convert to ppb
-  // and screen it against the 8-hour table, which is the conservative choice for an
-  // hourly value. Above 200 ppb EPA defines no 8-hour index, so we use the 1-hour table.
+  // Ozone (ppb). EPA's 8-hour index needs an 8-hour average, which an hourly reading
+  // is not, so ClimaLens does not score hourly ozone against the 8-hour table. EPA's
+  // 1-hour index applies only from 125 ppb upward. Below that, ozone is scored with
+  // Open-Meteo's own us_aqi_ozone sub-index (rolling 8-hour). `rows` is kept for reference.
   ozone: {
     unit: 'ppb',
     truncate: 0,
@@ -46,6 +47,7 @@ export const EPA_BREAKPOINTS = {
       [86, 105, 151, 200],
       [106, 200, 201, 300],
     ],
+    oneHourMinPpb: 125,
     oneHourRows: [
       [125, 164, 101, 150],
       [165, 204, 151, 200],

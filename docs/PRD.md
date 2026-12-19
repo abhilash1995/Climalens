@@ -31,7 +31,7 @@ Buyer sub-personas served by the translator: **Healthcare (Asthma & Allergy Care
 
 **Policy:** severity, primary driver and every number come from code. The LLM is optional (BYOK Gemini, OpenRouter or local Ollama), receives the deterministic result as a locked input, and its output passes a guardrail that rejects any response that drops the severity, introduces another category, softens it ("moderate risk" when Unhealthy), or contains a number not present in the data. On rejection the rule-based brief is shown with the reason. Failure mode is always "less eloquent", never "less safe".
 
-**Scoring rule (conservative by design):** for each pollutant take the higher of the EPA sub-index computed from the current concentration and Open-Meteo's own US AQI sub-index (a 24-h / 8-h rolling value); overall AQI is the max across pollutants and Open-Meteo's composite. When every input is `null`, severity is "Not assessed", never guessed.
+**Scoring rule (conservative by design):** for each pollutant take the higher of the EPA sub-index computed from the current concentration and Open-Meteo's own US AQI sub-index (a 24-h / 8-h rolling value); overall AQI is the max across pollutants and Open-Meteo's composite. When every input is `null`, severity is "Not assessed", never guessed. Hourly ozone is indexed only from 125 ppb (EPA 1-hour table); below that, the rolling 8-hour sub-index is used, because an hourly value is not an 8-hour average.
 
 ## 4. User stories and acceptance criteria
 

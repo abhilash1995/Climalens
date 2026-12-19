@@ -36,7 +36,11 @@ export function epaSubIndex(pollutant, ugm3) {
   let c = ugm3;
   if (pollutant === 'ozone' || pollutant === 'nitrogen_dioxide') c = toPpb(ugm3, pollutant);
   c = truncateTo(c, table.truncate);
-  if (pollutant === 'ozone' && c > 200) return interpolate(table.oneHourRows, c);
+  if (pollutant === 'ozone') {
+    // EPA method: hourly ozone only has an index from 125 ppb (1-hour table);
+    // below that the 8-hour index needs an 8-hour average, so return null.
+    return c >= table.oneHourMinPpb ? interpolate(table.oneHourRows, c) : null;
+  }
   return interpolate(table.rows, c);
 }
 
@@ -140,7 +144,15 @@ export function assessRisk(aq, weather = null) {
   const audit = [];
   for (const p of pollutants) {
     if (p.subIndex === null) {
-      audit.push(`${p.name}: no data for this location, excluded from scoring.`);
+      audit.push(
+        p.key === 'ozone' && p.concentration !== null
+          ? `${p.name}: ${p.concentration} ug/m3 is below EPA's 1-hour threshold (125 ppb) and no 8-hour sub-index was returned, so it is not scored.`
+          : `${p.name}: no data for this location, excluded from scoring.`,
+      );
+    } else if (p.key === 'ozone' && p.computedSubIndex === null) {
+      audit.push(
+        `${p.name}: ${p.concentration} ug/m3 is below EPA's 1-hour threshold (125 ppb), so Open-Meteo's 8-hour sub-index ${p.apiSubIndex} is used.`,
+      );
     } else {
       audit.push(
         `${p.name}: ${p.concentration ?? 'n/a'} ug/m3 -> EPA sub-index ${p.computedSubIndex ?? 'n/a'} (computed), ${p.apiSubIndex ?? 'n/a'} (Open-Meteo); used ${p.subIndex}.`,
