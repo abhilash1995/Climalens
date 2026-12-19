@@ -9,7 +9,7 @@ import { assessRisk } from '../engine/riskEngine.js';
  * - Every call (success or failure) is recorded for the Developer API Inspector.
  */
 export function useLocationData(location) {
-  const [state, setState] = useState({ status: 'idle', aq: null, weather: null, assessment: null, error: null, weatherError: null });
+  const [state, setState] = useState({ status: 'idle', aq: null, weather: null, assessment: null, error: null, weatherError: null, dataLocation: null });
   const [calls, setCalls] = useState({});
   const [reloadKey, setReloadKey] = useState(0);
   const controllerRef = useRef(null);
@@ -39,7 +39,7 @@ export function useLocationData(location) {
       const weatherError = wxRes.status === 'rejected' ? wxRes.reason?.message ?? 'Weather unavailable' : null;
 
       if (aqRes.status === 'rejected') {
-        setState({ status: 'error', aq: null, weather, assessment: null, error: aqRes.reason, weatherError });
+        setState({ status: 'error', aq: null, weather, assessment: null, error: aqRes.reason, weatherError, dataLocation: location });
         return;
       }
       const aq = aqRes.value.data;
@@ -47,10 +47,10 @@ export function useLocationData(location) {
       try {
         assessment = assessRisk(aq, weather);
       } catch (err) {
-        setState({ status: 'error', aq, weather, assessment: null, error: err, weatherError });
+        setState({ status: 'error', aq, weather, assessment: null, error: err, weatherError, dataLocation: location });
         return;
       }
-      setState({ status: 'success', aq, weather, assessment, error: null, weatherError });
+      setState({ status: 'success', aq, weather, assessment, error: null, weatherError, dataLocation: location });
     });
 
     return () => controller.abort();

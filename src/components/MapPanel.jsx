@@ -75,7 +75,7 @@ export default function MapPanel({ location, onPick, color = '#22d3ee', label })
           </Popup>
         </Marker>
       </MapContainer>
-      <div className="pointer-events-none absolute left-3 top-3 z-[500] rounded-lg bg-slate-950/80 px-2.5 py-1 text-xs text-slate-300 backdrop-blur">
+      <div className="pointer-events-none absolute left-14 top-3 z-[500] rounded-lg bg-slate-950/80 px-2.5 py-1 text-xs text-slate-300 backdrop-blur">
         Click anywhere on the map to drop a pin
       </div>
     </div>

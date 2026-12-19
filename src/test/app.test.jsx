@@ -154,3 +154,23 @@ describe('ClimaLens app', () => {
     expect(call[1].headers['x-goog-api-key']).toBe('test-key');
   });
 });
+
+describe('stale-data labelling', () => {
+  it('keeps the old place name on old data while a new pin loads', async () => {
+    let release;
+    globalThis.fetch = vi.fn((url) => {
+      const u = String(url);
+      if (u.includes('api.open-meteo.com/v1/forecast')) return json(weather);
+      if (u.includes('latitude=28.6139')) return new Promise((r) => (release = () => r(new Response(JSON.stringify(delhi), { status: 200 }))));
+      return json(bengaluru);
+    });
+    render(<App />);
+    expect(await screen.findByTestId('severity-label')).toHaveTextContent('Moderate');
+    fireEvent.click(screen.getByRole('button', { name: /New Delhi/ }));
+    expect(await screen.findByText(/Loading live data for New Delhi, India/)).toBeInTheDocument();
+    expect(screen.getByText(/Deterministic risk severity · Bengaluru, India/)).toBeInTheDocument();
+    release();
+    await waitFor(() => expect(screen.getByText(/Deterministic risk severity · New Delhi, India/)).toBeInTheDocument());
+    expect(screen.getByTestId('severity-label')).toHaveTextContent('Unhealthy');
+  });
+});

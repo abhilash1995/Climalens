@@ -79,6 +79,9 @@ export default function App() {
   );
 
   const placeName = location.name || formatCoords(location.lat, location.lon);
+  // While a new pin loads, the panels still show the previous place's data, so label them with that place.
+  const dataLoc = data.dataLocation ?? location;
+  const dataPlaceName = dataLoc.name || formatCoords(dataLoc.lat, dataLoc.lon);
   const pinColor = data.assessment?.severity?.color ?? '#22d3ee';
   const stale = data.status === 'loading' && data.assessment;
   const pinLabel = useMemo(
@@ -125,11 +128,16 @@ export default function App() {
             <Skeleton />
           ) : (
             <>
-              <RiskBanner assessment={data.assessment} placeName={placeName} />
+              {stale && (
+                <p className="text-xs text-cyan-300" role="status">
+                  Loading live data for {placeName}…
+                </p>
+              )}
+              <RiskBanner assessment={data.assessment} placeName={dataPlaceName} />
               <MetricStrip assessment={data.assessment} weatherError={data.weatherError} />
               <PersonaTranslator
                 assessment={data.assessment}
-                placeName={placeName}
+                placeName={dataPlaceName}
                 persona={persona}
                 onPersona={setPersona}
                 settings={settings}

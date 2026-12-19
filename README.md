@@ -76,7 +76,7 @@ src/
 ├── snippets/      cURL / Python / JS generators (same params as the live call)
 ├── hooks/         data fetching, BYOK settings, shareable URL hash
 ├── components/    Map, search, banner, metrics, chart, pollen, persona, inspector, settings
-└── test/          54 tests: engine math, translator, guardrail, snippets, OpenRouter, full-app flows
+└── test/          55 tests: engine math, translator, guardrail, snippets, OpenRouter, full-app flows
 ```
 
 ---

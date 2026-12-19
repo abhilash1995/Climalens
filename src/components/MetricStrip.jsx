@@ -32,7 +32,7 @@ export default function MetricStrip({ assessment, weatherError }) {
 
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-7">
-      <Tile label="US AQI" value={formatValue(assessment.apiComposite, { digits: 0 })} sub={`EU AQI ${formatValue(assessment.europeanAqi, { digits: 0 })}`} testId="metric-us-aqi" />
+      <Tile label="Open-Meteo US AQI" value={formatValue(assessment.apiComposite, { digits: 0 })} sub={`EU AQI ${formatValue(assessment.europeanAqi, { digits: 0 })}`} testId="metric-us-aqi" />
       <Tile label="PM2.5" value={formatValue(pm25.concentration)} unit="µg/m³" sub={whoSub(pm25)} tone={pm25.exceedsWho ? 'text-amber-300' : undefined} testId="metric-pm25" />
       <Tile label="PM10" value={formatValue(pm10.concentration)} unit="µg/m³" sub={whoSub(pm10)} tone={pm10.exceedsWho ? 'text-amber-300' : undefined} testId="metric-pm10" />
       <Tile label="Ozone" value={formatValue(o3.concentration)} unit="µg/m³" sub={o3.subIndex === null ? null : `Sub-index ${o3.subIndex}`} testId="metric-ozone" />
