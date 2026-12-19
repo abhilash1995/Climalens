@@ -83,6 +83,32 @@ describe('OpenRouter client', () => {
     await expect(callOpenRouter({ apiKey: 'k', model: 'm', system: 'S', user: 'U' })).rejects.toThrow(re);
   });
 
+  it('asks for low, excluded reasoning with room to answer', () => {
+    const b = openRouterBody({ model: 'openrouter/free', system: 'S', user: 'U' });
+    expect(b.reasoning).toEqual({ effort: 'low', exclude: true });
+    expect(b.max_tokens).toBeGreaterThanOrEqual(4000);
+  });
+
+  it('retries with a bigger budget when a reasoning model returns empty content (finish_reason length)', async () => {
+    const empty = { model: 'prime-intellect/intellect-4:free', choices: [{ finish_reason: 'length', message: { role: 'assistant', content: '', reasoning: null } }] };
+    globalThis.fetch = vi.fn().mockImplementationOnce(() => json(empty)).mockImplementationOnce(() => json(chat(GOOD)));
+    const r = await callOpenRouter({ apiKey: 'k', model: 'openrouter/free', system: 'S', user: 'U' });
+    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(globalThis.fetch.mock.calls[1][1].body).max_tokens).toBeGreaterThan(JSON.parse(globalThis.fetch.mock.calls[0][1].body).max_tokens);
+    expect(r.text).toBe(GOOD);
+  });
+
+  it('explains a reply that stays empty and names the routed model', async () => {
+    const empty = { model: 'prime-intellect/intellect-4:free', choices: [{ finish_reason: 'length', message: { content: null } }] };
+    globalThis.fetch = vi.fn(() => json(empty));
+    await expect(callOpenRouter({ apiKey: 'k', model: 'openrouter/free', system: 'S', user: 'U' })).rejects.toThrow(/intellect-4:free used its whole reply budget on reasoning/);
+  });
+
+  it('reads content sent as an array of parts', async () => {
+    globalThis.fetch = vi.fn(() => json({ model: 'x/y', choices: [{ finish_reason: 'stop', message: { content: [{ type: 'text', text: GOOD }] } }] }));
+    expect((await callOpenRouter({ apiKey: 'k', model: 'x/y', system: 'S', user: 'U' })).text).toBe(GOOD);
+  });
+
   it('refuses to call without a key', async () => {
     await expect(callOpenRouter({ apiKey: '', system: 'S', user: 'U' })).rejects.toThrow(/Add an OpenRouter API key/);
   });
@@ -172,12 +198,12 @@ describe('OpenRouter settings modal', () => {
     render(<App />);
     await screen.findByTestId('severity-label');
     fireEvent.click(screen.getByRole('button', { name: /Settings/ }));
-    fireEvent.click(screen.getByLabelText(/Enhance persona phrasing/));
+    fireEvent.click(screen.getByLabelText(/Use AI to reword the buyer brief/));
     fireEvent.click(screen.getByText('OpenRouter'));
     fireEvent.change(screen.getByLabelText('OpenRouter API key'), { target: { value: 'sk-or-v1-live' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByText(/Phrasing by OpenRouter · prime-intellect\/intellect-4:free · passed guardrail/)).toBeInTheDocument();
+    expect(await screen.findByText(/Reworded by OpenRouter · prime-intellect\/intellect-4:free · checked: severity and numbers unchanged/)).toBeInTheDocument();
     expect(screen.getByTestId('brief-bullets').textContent).toContain('contact high-risk patients today');
     expect(sessionStorage.getItem('climalens.openrouterKey')).toBe('sk-or-v1-live');
     expect(localStorage.getItem('climalens.openrouterKey')).toBeNull();

@@ -45,7 +45,13 @@ export default function RiskBanner({ assessment, placeName }) {
         </div>
       </div>
       <div className="mt-3 flex items-center gap-2 text-xs text-slate-400">
-        <span className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">🔒 Rule-based · no AI</span>
+        <span
+          className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-emerald-300"
+          title="This score comes from fixed US EPA / WHO rules in code. AI is never used to score risk; if AI is turned on, it only rewords the buyer brief below."
+          data-testid="score-source"
+        >
+          🔒 Scored by fixed EPA rules · AI never changes it
+        </span>
         <button type="button" onClick={() => setOpen((o) => !o)} className="underline decoration-dotted hover:text-slate-200">
           {open ? 'Hide' : 'Show'} audit trail
         </button>

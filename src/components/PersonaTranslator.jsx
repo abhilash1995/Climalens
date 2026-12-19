@@ -35,7 +35,7 @@ export default function PersonaTranslator({ assessment, placeName, persona, onPe
           <p className="text-xs text-slate-400">Same live payload, same severity, translated for each buyer.</p>
         </div>
         <button type="button" onClick={onOpenSettings} className="text-xs text-slate-400 underline decoration-dotted hover:text-slate-200">
-          AI phrasing: {aiOn ? 'on' : settings.aiEnabled ? 'needs a key' : 'off'}
+          AI rewording: {aiOn ? 'on' : settings.aiEnabled ? 'needs a key' : 'off'}
         </button>
       </div>
 
@@ -77,14 +77,14 @@ export default function PersonaTranslator({ assessment, placeName, persona, onPe
           </ul>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
             <span className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">
-              Severity locked: {brief.severityLabel}
+              Severity from the rules above: {brief.severityLabel}
             </span>
-            {ai.status === 'off' && <span className="text-slate-500">Deterministic rule-based translator</span>}
-            {ai.status === 'loading' && <span className="text-cyan-300">Enhancing phrasing with {providerName}…</span>}
-            {ai.status === 'enhanced' && <span className="text-cyan-300">Phrasing by {providerName} · passed guardrail</span>}
+            {ai.status === 'off' && <span className="text-slate-500">Wording from built-in templates (no AI)</span>}
+            {ai.status === 'loading' && <span className="text-cyan-300">Rewording with {providerName}…</span>}
+            {ai.status === 'enhanced' && <span className="text-cyan-300">Reworded by {providerName} · checked: severity and numbers unchanged</span>}
             {ai.status === 'rejected' && (
               <span className="text-amber-300" title={ai.reason}>
-                Showing rule-based brief. {ai.reason}
+                Showing the template wording. {ai.reason}
               </span>
             )}
           </div>

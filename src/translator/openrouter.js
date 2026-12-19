@@ -28,14 +28,21 @@ const JSON_SCHEMA = {
   },
 };
 
-export function openRouterBody({ model, system, user, structured = true }) {
+// Many free models reason before answering, and reasoning tokens count against
+// max_tokens. With a small budget they return finish_reason "length" and empty content,
+// so ask for low reasoning effort, keep reasoning out of the reply, and allow room.
+export const OPENROUTER_MAX_TOKENS = 4000;
+export const OPENROUTER_RETRY_MAX_TOKENS = 12000;
+
+export function openRouterBody({ model, system, user, structured = true, maxTokens = OPENROUTER_MAX_TOKENS }) {
   const body = {
     model: model || DEFAULT_OPENROUTER_MODEL,
     messages: [
       { role: 'system', content: system },
       { role: 'user', content: user },
     ],
-    max_tokens: 800,
+    max_tokens: maxTokens,
+    reasoning: { effort: 'low', exclude: true },
   };
   if (structured) body.response_format = JSON_SCHEMA;
   return body;
@@ -59,22 +66,49 @@ const authHeaders = (apiKey) => ({ Authorization: `Bearer ${apiKey}` });
 export async function callOpenRouter({ apiKey, model, system, user, signal }) {
   if (!apiKey) throw new Error('Add an OpenRouter API key in Settings.');
   const url = `${OPENROUTER_BASE}/chat/completions`;
-  const post = (structured) =>
-    getJsonPost(url, openRouterBody({ model, system, user, structured }), { headers: authHeaders(apiKey), signal, timeoutMs: 45000 });
-  let data;
-  try {
+  let structured = true;
+  const post = (maxTokens) =>
+    getJsonPost(url, openRouterBody({ model, system, user, structured, maxTokens }), { headers: authHeaders(apiKey), signal, timeoutMs: 60000 });
+  const send = async (maxTokens) => {
     try {
-      data = await post(true);
+      try {
+        return await post(maxTokens);
+      } catch (err) {
+        if (!/HTTP 400/.test(err.message) || !structured) throw err;
+        structured = false; // model rejected response_format: retry without it
+        return await post(maxTokens);
+      }
     } catch (err) {
-      if (!/HTTP 400/.test(err.message)) throw err;
-      data = await post(false);
+      throw new Error(friendlyOpenRouterError(err.message));
     }
-  } catch (err) {
-    throw new Error(friendlyOpenRouterError(err.message));
+  };
+
+  let data = await send(OPENROUTER_MAX_TOKENS);
+  let reply = readOpenRouterReply(data);
+  if (!reply.text && reply.finishReason === 'length') {
+    // The model spent its budget reasoning; one retry with more room.
+    data = await send(OPENROUTER_RETRY_MAX_TOKENS);
+    reply = readOpenRouterReply(data);
   }
-  const text = data?.choices?.[0]?.message?.content ?? '';
-  if (!text) throw new Error('OpenRouter returned an empty response.');
-  return { text, model: data?.model || model || DEFAULT_OPENROUTER_MODEL };
+  const usedModel = data?.model || model || DEFAULT_OPENROUTER_MODEL;
+  if (!reply.text) {
+    if (data?.error?.message) throw new Error(`OpenRouter (${usedModel}): ${data.error.message}`);
+    if (reply.finishReason === 'length') {
+      throw new Error(`${usedModel} used its whole reply budget on reasoning. Try again, or pick a non-reasoning model in Settings.`);
+    }
+    throw new Error(`${usedModel} sent an empty reply${reply.finishReason ? ` (finish reason: ${reply.finishReason})` : ''}. Try again or pick another model in Settings.`);
+  }
+  return { text: reply.text, model: usedModel };
+}
+
+/** Pull the answer text out of a Chat Completions reply (string or content parts). */
+export function readOpenRouterReply(data) {
+  const choice = data?.choices?.[0];
+  const content = choice?.message?.content;
+  let text = '';
+  if (typeof content === 'string') text = content;
+  else if (Array.isArray(content)) text = content.map((p) => (typeof p === 'string' ? p : p?.text ?? '')).join('');
+  return { text: text.trim(), finishReason: choice?.finish_reason ?? choice?.native_finish_reason ?? null };
 }
 
 /** Validate a key without spending credits. Never throws: returns { ok, ... }. */

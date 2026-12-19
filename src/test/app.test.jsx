@@ -33,6 +33,8 @@ describe('ClimaLens app', () => {
     render(<App />);
     expect(await screen.findByTestId('severity-label')).toHaveTextContent('Moderate');
     expect(screen.getByTestId('primary-driver')).toHaveTextContent('PM2.5');
+    expect(screen.getByTestId('score-source')).toHaveTextContent('Scored by fixed EPA rules · AI never changes it');
+    expect(screen.getByText('Live data from Open-Meteo · free, no API key')).toBeInTheDocument();
     // pollen null in India -> N/A for region, no crash
     expect(within(screen.getByTestId('pollen-list')).getAllByText('N/A for region')).toHaveLength(6);
     // map rendered with a pin

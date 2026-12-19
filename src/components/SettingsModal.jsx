@@ -25,11 +25,11 @@ export default function SettingsModal({ settings, onSave, onClose, initialProvid
         <div className="flex items-start justify-between">
           <div>
             <h2 id="settings-title" className="text-lg font-semibold text-slate-100">
-              AI phrasing (optional, BYOK)
+              AI rewording (optional, bring your own key)
             </h2>
             <p className="mt-1 text-xs text-slate-400">
-              The rule-based translator works with no keys. AI only rewrites wording; a guardrail rejects any output that changes the severity or
-              adds numbers that are not in the data.
+              The brief works with no keys. AI only rewords it: the severity score always comes from the fixed rules, and any AI wording that
+              changes the severity or adds numbers not in the data is thrown out.
             </p>
           </div>
           <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-200" aria-label="Close settings">
@@ -39,7 +39,7 @@ export default function SettingsModal({ settings, onSave, onClose, initialProvid
 
         <label className="mt-5 flex items-center gap-2 text-sm text-slate-200">
           <input type="checkbox" checked={draft.aiEnabled} onChange={set('aiEnabled')} className="h-4 w-4 accent-cyan-500" />
-          Enhance persona phrasing with an LLM
+          Use AI to reword the buyer brief
         </label>
 
         <fieldset className="mt-4 space-y-3" disabled={!draft.aiEnabled}>

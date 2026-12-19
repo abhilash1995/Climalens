@@ -101,7 +101,12 @@ export default function App() {
             </div>
           </div>
           <div className="flex items-center gap-2 text-xs">
-            <span className="hidden rounded-full border border-slate-700 px-2.5 py-1 text-slate-400 sm:inline">Live · Open-Meteo · keyless</span>
+            <span
+              className="hidden rounded-full border border-slate-700 px-2.5 py-1 text-slate-400 sm:inline"
+              title="Air quality and weather are fetched live from Open-Meteo's public API. No account or API key is needed."
+            >
+              Live data from Open-Meteo · free, no API key
+            </span>
             <button type="button" onClick={() => setShowSettings(true)} className="rounded-lg border border-slate-700 px-3 py-1.5 text-slate-200 hover:border-cyan-400">
               ⚙ Settings
             </button>

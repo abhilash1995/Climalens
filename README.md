@@ -77,7 +77,7 @@ src/
 ├── snippets/      cURL / Python / JS generators (same params as the live call)
 ├── hooks/         data fetching, BYOK settings, shareable URL hash
 ├── components/    Map, search, banner, metrics, chart, pollen, persona, inspector, settings
-└── test/          58 tests: engine math, translator, guardrail, snippets, OpenRouter, full-app flows
+└── test/          62 tests: engine math, translator, guardrail, snippets, OpenRouter, full-app flows
 ```
 
 ---
@@ -94,10 +94,10 @@ Open http://localhost:5173. Other scripts: `npm test` (Vitest + Testing Library,
 
 Shareable demo links: `http://localhost:5173/#lat=28.6139&lon=77.209&persona=workforce`.
 
-### Optional AI phrasing (BYOK)
-Open **⚙ Settings** → enable AI phrasing.
+### Optional AI rewording (BYOK)
+Open **⚙ Settings** → tick **Use AI to reword the buyer brief**. The severity score never comes from AI; the badge on the score card says so.
 - **Gemini API:** paste a key from Google AI Studio. Default model id `gemini-3.8-flash` (editable; `gemini-4-argon`, `gemini-3.6-flash`, `gemini-3.5-flash-lite` are suggested). The key stays in your browser (session storage unless you tick "remember").
-- **OpenRouter (one key, hundreds of models):** paste a key from openrouter.ai, then **Test key** to see its label, credit left and free-model requests left today (uses `GET /api/v1/key`, no credits spent). The default model `openrouter/free` routes each request to a free model that supports structured output, at zero cost, and the brief shows which model answered. **Load live model list** pulls OpenRouter's public catalog and lists only text models that support JSON output, free ones first. Use a dedicated key with a small credit limit, since it lives in the browser. Free models are limited to about 20 requests a minute and 50 a day on accounts with under 10 credits purchased (per OpenRouter's limits page).
+- **OpenRouter (one key, hundreds of models):** paste a key from openrouter.ai, then **Test key** to see its label, credit left and free-model requests left today (uses `GET /api/v1/key`, no credits spent). The default model `openrouter/free` routes each request to a free model that supports structured output, at zero cost, and the brief shows which model answered. Requests ask for low, hidden reasoning (`reasoning: {effort: "low", exclude: true}`) with a 4,000-token budget, because free reasoning models otherwise spend a small budget thinking and return an empty reply; if that still happens, ClimaLens retries once with a larger budget. **Load live model list** pulls OpenRouter's public catalog and lists only text models that support JSON output, free ones first. Use a dedicated key with a small credit limit, since it lives in the browser. Free models are limited to about 20 requests a minute and 50 a day on accounts with under 10 credits purchased (per OpenRouter's limits page).
 - **Ollama (fully local, free):** `ollama pull llama3.2`, then start Ollama with your app's origin allowed, e.g. `OLLAMA_ORIGINS=http://localhost:5173 ollama serve`.
 
 ## Deploy free on GitHub Pages (how the live demo runs)
